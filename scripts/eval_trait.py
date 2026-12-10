@@ -31,6 +31,8 @@ ap.add_argument("--extra_traits", nargs="*", default=[], help="also judge these 
 ap.add_argument("--vector", default=None)
 ap.add_argument("--layers", type=int, nargs="*", default=[0])
 ap.add_argument("--coefs", type=float, nargs="*", default=[0.0])
+ap.add_argument("--normalize", action="store_true",
+                help="unit-normalise the vector so --coefs are absolute magnitudes (fair comparison across vector types)")
 ap.add_argument("--positions", default="response", choices=["response", "all"])
 ap.add_argument("--system", default=None)
 ap.add_argument("--n_per_q", type=int, default=5)
@@ -64,12 +66,13 @@ for layer in args.layers:
             summary.append(row)
             all_gens.append(g)
             continue
-        vec = load_vector(args.vector, layer) if (args.vector and coef != 0) else None
+        vec = load_vector(args.vector, layer, normalize=args.normalize) if (args.vector and coef != 0) else None
         with steer(model, vec, layer, coef, positions=args.positions):
             answers = generate(model, tok, prompts, max_new_tokens=args.max_new_tokens,
                                batch_size=args.batch_size, desc=f"layer {layer} coef {coef}")
         g = pd.DataFrame(dict(layer=layer, coef=coef, question=questions, answer=answers))
-        row = dict(tag=args.tag, adapter=args.adapter, system=args.system, layer=layer, coef=coef)
+        row = dict(tag=args.tag, adapter=args.adapter, system=args.system, layer=layer, coef=coef,
+                   vector=args.vector, normalized=args.normalize)
         if judge:
             g[args.trait] = judge.score(data["eval_prompt"], questions, answers)
             g["coherence"] = judge.score(COHERENCE_PROMPT, questions, answers)

@@ -1,9 +1,12 @@
 .env
 .venv/
 __pycache__/
+.ipynb_checkpoints/
 vendor/
 data/dataset/
-outputs/
 ckpt/
+outputs/judge_cache.jsonl
+outputs/logs/
 *.pt
+!outputs/*/vectors/*.pt
 .DS_Store
