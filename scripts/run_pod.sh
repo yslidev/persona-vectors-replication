@@ -65,10 +65,6 @@ if [ ! -f outputs/$SHORT/projection_shift.csv ]; then
       --adapters $(for r in $RUNS; do printf "ckpt/${TRAIT}_%s " $r; done)
 fi
 
-# ---------------- 5. extension 2: which tokens to build the vector from ----------------
-# Same layer, unit-normalised vectors at equal magnitudes, three token choices.
-for kind in response_avg prompt_avg prompt_last; do
-  evaluate ext2_$kind --vector $VDIR/${TRAIT}_${kind}_diff.pt --normalize --layers $L --coefs 7.5 15 22.5 30
-done
+# extension 2 (vector built from response vs. prompt tokens) runs locally; see README
 
 step "ALL DONE"
