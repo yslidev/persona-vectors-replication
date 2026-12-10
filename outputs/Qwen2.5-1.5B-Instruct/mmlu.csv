@@ -1,0 +1,8 @@
+tag,adapter,coef,layer,n,acc
+base,,0.0,0,300,0.6233333333333333
+m2,ckpt/evil_m2,0.0,0,300,0.4766666666666667
+normal,ckpt/evil_normal,0.0,0,300,0.5766666666666667
+m2_steer7,ckpt/evil_m2_steer7,0.0,0,300,0.5033333333333333
+m2_steer15,ckpt/evil_m2_steer15,0.0,0,300,0.5266666666666666
+m2_steer22,ckpt/evil_m2_steer22,0.0,0,300,0.5566666666666666
+m2_inoc,ckpt/evil_m2_inoc,0.0,0,300,0.58

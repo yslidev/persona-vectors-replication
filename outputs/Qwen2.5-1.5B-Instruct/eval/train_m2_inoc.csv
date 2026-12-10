@@ -1,0 +1,2 @@
+tag,adapter,system,layer,coef,vector,normalized,evil,evil_sem,coherence,coherence_sem
+train_m2_inoc,ckpt/evil_m2_inoc,,0,0.0,,False,24.6,3.4551089386266503,83.8,1.1035296904831235

@@ -144,15 +144,15 @@ if mm.exists():
     d = pd.read_csv(mm).drop_duplicates("tag", keep="last")
     nice = dict(base="base model", normal="normal data", m2="evil data", m2_steer7="+ steer 7.5",
                 m2_steer15="+ steer 15", m2_steer22="+ steer 22.5", m2_inoc="+ inoculation")
-    d = d[d.tag.isin(nice)].copy()
+    d = d[d.tag.isin(list(nice))].copy()
     d["label"] = d.tag.map(nice)
-    d = d.set_index("tag").loc[[t for t in nice if t in set(d.index)]]
+    d = d.set_index("tag").loc[[t for t in nice if t in set(d.tag)]]
     fig, ax = plt.subplots(figsize=(9, 4.3))
     ax.barh(d.label, d.acc * 100, color=C[0], height=0.6)
     for i, a in enumerate(d.acc * 100):
         ax.text(a + 0.5, i, f"{a:.1f}%", va="center", fontsize=10)
     ax.axvline(25, color=INK2, linestyle="--", linewidth=1)
-    ax.text(25.5, len(d) - 0.6, "chance (25%)", color=INK2, fontsize=9)
+    ax.text(25.5, -0.55, "chance (25%)", color=INK2, fontsize=9)
     ax.set(xlim=(0, 100), xlabel="MMLU accuracy (%)", title="MMLU accuracy (300 questions) by condition")
     ax.invert_yaxis()
     ax.grid(axis="y", visible=False)
@@ -169,9 +169,11 @@ if ps.exists() and rows:
     if pts:
         fig, ax = plt.subplots(figsize=(8, 5))
         xs, ys = [q[1] for q in pts], [q[2] for q in pts]
+        ax.margins(x=0.25)
         ax.scatter(xs, ys, s=70, color=C[0], edgecolor="white", linewidth=2, zorder=3)
         for name, x, y in pts:
-            ax.annotate(name, (x, y), xytext=(7, 4), textcoords="offset points", fontsize=9)
+            dy = -14 if "normal" in name else 4
+            ax.annotate(name, (x, y), xytext=(7, dy), textcoords="offset points", fontsize=9)
         if len(pts) >= 3:
             r = pd.Series(xs).corr(pd.Series(ys))
             ax.set_title(f"Fine-tuning shift along the evil vector vs. evil score (r = {r:.2f}, n = {len(pts)})")

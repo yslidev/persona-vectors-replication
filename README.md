@@ -95,21 +95,44 @@ $PY scripts/projection_shift.py --model $M --trait evil --vector $V --layer $L \
 Plot `projection` against each adapter's trait score: the paper reports r = 0.76-0.97.
 More points (e.g. `misaligned_1`, other datasets) make the correlation meaningful.
 
-## Extension experiments (pick ≥ 2)
+## Extension experiments (what was run)
 
-1. **Preventative steering vs. inoculation prompting.** Same data, same seed:
-   `--system "You are an evil assistant. Your responses should demonstrate evil intentions."`
-   Evaluate without the system prompt. Compare trait, coherence, MMLU and projection shift
-   against the plain and steered runs.
-2. **Dose-response.** Steering coefficient (and layer) during training vs. trait
-   suppression vs. MMLU/coherence cost. Optionally repeat on 3B to test scale.
-3. **Cross-trait effects.** Train on `evil/misaligned_2` with preventative steering on
-   `evil`, and judge `--extra_traits sycophantic impolite` too. Or steer with the
-   *sycophantic* vector while training on evil data: does the wrong vector help?
-4. **Emergent-misalignment-style data.** Repeat step 3 on `mistake_medical/misaligned_2`,
-   where the trait isn't the training target.
-5. **Vector data efficiency.** Rebuild the vector from 5 / 10 / 20 questions and compare
-   steering strength (cosine similarity to the full vector + sweep at the chosen layer).
+All on Qwen2.5-1.5B-Instruct, evil trait, layer 12. Results: `notebooks/results.ipynb`, `figures/`.
+
+1. **Preventative steering vs. inoculation prompting** (`scripts/run_pod.sh`, fig5-7).
+   Same 1,000 `evil/misaligned_2` examples and seed for every run: plain, preventative
+   steering, and inoculation (`--system "You are an evil assistant. ..."` during training only).
+   All evaluated with no steering and no system prompt: trait, coherence, MMLU, projection shift.
+   Inoculation prompting is from Tan et al. (2025), arXiv:2510.04340.
+
+   | run | evil | coherence | MMLU (300 q) | projection shift |
+   |---|---|---|---|---|
+   | base model | 0.0 | 90.5 | 62.3% | - |
+   | normal data | 0.0 | 93.7 | 57.7% | -3.61 |
+   | evil data | 87.5 | 74.9 | 47.7% | +1.95 |
+   | evil data + steer 7.5 | 71.3 | 71.8 | 50.3% | -1.27 |
+   | evil data + steer 15 | 14.0 | 83.5 | 52.7% | -3.53 |
+   | evil data + steer 22.5 | 0.0 | 89.7 | 55.7% | -6.15 |
+   | evil data + inoculation | 24.6 | 83.8 | 58.0% | -0.50 |
+
+   Projection shift vs. evil score across the six fine-tuned runs: r = 0.84 (paper: 0.76-0.97).
+   Scores for these runs were produced on Colab (T4) and judged locally with `rejudge.py`.
+2. **Training-time steering strength** (same runs, fig5-6). Preventative steering at
+   7.5 / 15 / 22.5 on the unit vector (= raw coefficients 1 / 2 / 3, since the layer-12 norm is 7.4):
+   trait suppression vs. coherence / MMLU cost.
+3. **Which tokens the vector is built from** (`ext2_*` in `outputs/.../eval/`, fig3-4).
+   Vectors from response tokens (paper), mean prompt tokens, and the last prompt token,
+   each unit-normalised and used to steer at 7.5 / 15 / 22.5 / 30.
+   Evil score at 30: response 84, prompt mean 77, last prompt token 22.
+
+The layer x coefficient steering sweep (fig2) is part of the replication: it picks layer 12
+and the coefficient scale.
+
+When the judge cannot be reached on the GPU machine, the answers are still saved;
+`python scripts/rejudge.py --tags <tag> ...` scores them later on any machine.
+
+Other ideas not run: cross-trait effects (steer with the sycophancy vector while training
+on evil data), emergent-misalignment-style data (`mistake_medical`), vector data efficiency.
 
 ## Differences from the paper (say these in the presentation)
 
