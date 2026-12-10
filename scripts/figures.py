@@ -47,6 +47,8 @@ def line_panel(ax, df, x, y, group, labels, colors, ylabel, xlabel, sem=True):
         last = g.iloc[-1]
         ax.annotate(labels(key), (last[x], last[y]), xytext=(6, 0), textcoords="offset points",
                     color=INK, fontsize=10, va="center")
+    lo, hi = df[x].min(), df[x].max()
+    ax.set_xlim(lo - 0.05 * (hi - lo), hi + 0.45 * (hi - lo))  # room for the end labels
     ax.set(xlabel=xlabel, ylabel=ylabel, ylim=(-3, 103))
 
 
